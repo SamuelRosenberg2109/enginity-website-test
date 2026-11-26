@@ -1,0 +1,18 @@
+# Enginity (אנג'ניטי פי.אמ בע"מ)
+
+> Engineering project management and design management for labs, cleanrooms, pilot plants, production facilities and logistics centers in Israel. 20+ years of experience. One address for every discipline: from the empty shell, room book and programme, through utilities, URS/BOD and detailed design with all consultants, to construction, supervision, validation (IQ/OQ/PQ) and maintenance.
+
+## Services
+- [ניהול פרויקטים — Project management](https://enginitypm.com/ניהול-פרויקטים/)
+- [ניהול התכנון — Design management](https://enginitypm.com/ניהול-התכנון/)
+- [ולידציה — Validation](https://enginitypm.com/ולידציות/)
+- [ניהול ושירותי הנדסה — Engineering services](https://enginitypm.com/ניהול-הנדסה-שרותי-הנדסה/)
+- [תיעוד ומסמכים — Documentation](https://enginitypm.com/תיעוד-ומסמכים/)
+- [ייעוץ ופרוגרמה למעבדות — Lab consulting & programming](https://enginitypm.com/ייעוץ-מעבדה/)
+- [ניהול אחזקה — Maintenance management](https://enginitypm.com/ניהול-אחזקה/)
+
+## Industries
+Biotech, pharma (GMP/FDA), climate tech, medical devices, semiconductors, food & food-tech, defense, medical cannabis.
+
+## Contact
+info@enginitypm.com · +972-74-766-1422 · Derech HaKramim 4, Bnei Atarot, Israel

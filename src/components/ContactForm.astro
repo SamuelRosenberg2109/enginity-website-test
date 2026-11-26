@@ -1,0 +1,32 @@
+---
+import { company } from '../data/site.js';
+import { ui, routes, companyAddress } from '../data/i18n.js';
+const { heading = true, lang = 'he' } = Astro.props;
+const t = ui[lang]; const ltr = lang === 'he' ? 'text-align:right' : '';
+---
+<div class="contact-box">
+  <div style="display:flex;flex-direction:column;gap:24px">
+    {heading && <>
+      <span class="eyebrow">{t.contactEyebrow}</span>
+      <h2 class="h2" style="font-size:clamp(34px,4.4vw,60px);letter-spacing:-.02em">{t.contactTitle[0]}<br />{t.contactTitle[1]}</h2>
+      <p class="lead">{t.contactLead}</p>
+    </>}
+    <dl class="contact-dl">
+      <dt>{t.dl.tel}</dt><dd>{company.phones.map((p, i) => <>{i > 0 && ' · '}<a class="mono" href={p.href}>{p.label}</a></>)}</dd>
+      <dt>{t.dl.wa}</dt><dd><a href={company.whatsapp} rel="noopener" target="_blank">{t.dl.waText} {lang === 'he' ? '←' : '→'}</a></dd>
+      <dt>{t.dl.mail}</dt><dd><a class="mono" href={`mailto:${company.email}`}>{company.email}</a></dd>
+      <dt>{t.dl.addr}</dt><dd>{companyAddress[lang]}</dd>
+    </dl>
+  </div>
+  <!-- Netlify Forms: works as-is on Netlify. On other hosts, point `action` to your form endpoint. -->
+  <form class="form" name={`contact-${lang}`} method="POST" action={routes[lang].thanks} data-netlify="true" netlify-honeypot="company_url">
+    <input type="hidden" name="form-name" value={`contact-${lang}`} />
+    <p class="hp"><label>{t.f.honeypot} <input name="company_url" /></label></p>
+    <label>{t.f.name}<input type="text" name="name" autocomplete="name" required /></label>
+    <label>{t.f.company}<input type="text" name="company" autocomplete="organization" /></label>
+    <label>{t.f.phone}<input type="tel" name="phone" autocomplete="tel" dir="ltr" style={ltr} required /></label>
+    <label>{t.f.email}<input type="email" name="email" autocomplete="email" dir="ltr" style={ltr} /></label>
+    <label class="full">{t.f.msg}<textarea name="message" rows="3"></textarea></label>
+    <button class="btn btn--primary full" type="submit" style="justify-self:start;border:0">{t.f.send} <span aria-hidden="true">{t.fwd}</span></button>
+  </form>
+</div>

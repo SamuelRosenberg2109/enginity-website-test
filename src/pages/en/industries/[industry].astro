@@ -1,0 +1,7 @@
+---
+import Industry from '../../../views/Industry.astro';
+import { content } from '../../../data/i18n.js';
+export function getStaticPaths() { return content.en.industries.map((ind, i) => ({ params: { industry: ind.slug }, props: { ind, i } })); }
+const { ind, i } = Astro.props;
+---
+<Industry ind={ind} i={i} lang="en" />

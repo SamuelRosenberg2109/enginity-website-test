@@ -1,0 +1,7 @@
+---
+import Service from '../views/Service.astro';
+import { content } from '../data/i18n.js';
+export function getStaticPaths() { return content.he.services.map((s) => ({ params: { service: s.slug }, props: { s } })); }
+const { s } = Astro.props;
+---
+<Service s={s} lang="he" />

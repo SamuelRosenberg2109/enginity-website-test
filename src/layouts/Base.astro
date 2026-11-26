@@ -1,0 +1,157 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import A11y from '../components/A11y.astro';
+import BackToTop from '../components/BackToTop.astro';
+import { company } from '../data/site.js';
+import { ui } from '../data/i18n.js';
+
+const { title, description, schema = [], noindex = false, lang = 'he', alt = null, isHome = false } = Astro.props;
+const t = ui[lang];
+const fullTitle = title ? `${title} | Enginity` : t.siteTitle;
+const canonical = new URL(Astro.url.pathname, company.url).href;
+const altUrl = alt ? new URL(alt, company.url).href : null;
+const org = {
+  '@context': 'https://schema.org', '@type': 'ProfessionalService', name: 'Enginity', alternateName: company.legalName,
+  url: company.url, email: company.email, telephone: '+972747661422',
+  address: { '@type': 'PostalAddress', streetAddress: 'Derech HaKramim 4', addressLocality: 'Bnei Atarot', addressCountry: 'IL' },
+  areaServed: 'IL', sameAs: company.social.map((s) => s.href),
+};
+const ld = [org, ...schema];
+---
+<!doctype html>
+<html lang={lang} dir={t.dir} class="no-js">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {altUrl && <link rel="alternate" hreflang={lang === 'he' ? 'en' : 'he'} href={altUrl} />}
+  {altUrl && <link rel="alternate" hreflang={lang} href={canonical} />}
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content={t.locale} />
+  <meta property="og:site_name" content="Enginity" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={`${company.url}/og.png`} />
+  <meta name="theme-color" content="#034159" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" />
+  <script is:inline>document.documentElement.classList.remove('no-js');try{var A=JSON.parse(localStorage.getItem('enginity-a11y')||'{}'),R=document.documentElement;(A.on||[]).forEach(function(k){R.classList.add('acc-'+k)});var Z=[1,1.12,1.25,1.4][A.size|0];if(Z>1){R.classList.add('acc-zoomed');R.style.setProperty('--acc-zoom',Z)}}catch(e){}</script>
+  {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+</head>
+<body>
+  <a class="skip" href="#main">{t.skip}</a>
+  <Header lang={lang} alt={alt} isHome={isHome} />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer lang={lang} />
+  <BackToTop lang={lang} />
+  <A11y lang={lang} />
+  <script>
+    const header = document.querySelector('.site-header');
+    const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+    const mnav = document.getElementById('mnav');
+    const root = document.documentElement;
+    const setOpen = (open: boolean, restoreFocus = true) => {
+      if (!mnav || !btn) return;
+      if (open) {
+        const b = btn.getBoundingClientRect();
+        mnav.style.setProperty('--ox', `${b.left + b.width / 2}px`);
+        mnav.style.setProperty('--oy', `${b.top + b.height / 2}px`);
+        // mark the section currently on screen
+        let cur = '';
+        mnav.querySelectorAll<HTMLAnchorElement>('.mnav__list a').forEach((a) => {
+          const el = document.getElementById(a.dataset.key || '');
+          if (el && el.getBoundingClientRect().top < innerHeight * .4) cur = a.dataset.key || '';
+        });
+        mnav.querySelectorAll<HTMLAnchorElement>('.mnav__list a').forEach((a) => { if (a.dataset.key === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+        mnav.hidden = false;
+        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('menu-open')));
+        btn.setAttribute('aria-expanded', 'true');
+        setTimeout(() => mnav.querySelector<HTMLElement>('.mnav__close')?.focus(), 60);
+      } else {
+        root.classList.remove('menu-open');
+        btn.setAttribute('aria-expanded', 'false');
+        setTimeout(() => { if (!root.classList.contains('menu-open')) mnav.hidden = true; }, 720);
+        if (restoreFocus) btn.focus({ preventScroll: true });
+      }
+    };
+    btn?.addEventListener('click', () => setOpen(true));
+    mnav?.querySelector('.mnav__close')?.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('menu-open')) setOpen(false); });
+    mnav?.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const f = [...mnav.querySelectorAll<HTMLElement>('a, button')];
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    // mobile: header steps aside while reading down, returns when scrolling up
+    let lastY = scrollY;
+    window.addEventListener('scroll', () => {
+      const y = scrollY;
+      if (!root.classList.contains('menu-open')) header?.classList.toggle('hide', y > 120 && y > lastY + 2 ? true : y < lastY - 2 ? false : header.classList.contains('hide'));
+      lastY = y;
+    }, { passive: true });
+    // fast, eased scroll to in-page anchors (no jump)
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('acc-still');
+    const ease = (t: number) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const url = new URL(a.href, location.href);
+      if (url.pathname !== location.pathname || !url.hash || url.hash === '#') return;
+      const el = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (!el) return;
+      e.preventDefault();
+      if (root.classList.contains('menu-open')) setOpen(false, false);
+      const from = window.scrollY;
+      const to = el.id === 'main' || el.id === 'top' ? 0 : el.getBoundingClientRect().top + from - (header?.offsetHeight ?? 0);
+      history.pushState(null, '', url.hash);
+      el.setAttribute('tabindex', '-1');
+      el.focus({ preventScroll: true });
+      if (reduceMotion) { window.scrollTo(0, to); return; }
+      const dur = Math.min(950, 380 + Math.abs(to - from) * 0.06);
+      const t0 = performance.now();
+      const step = (t: number) => {
+        const p = Math.min(1, (t - t0) / dur);
+        window.scrollTo(0, from + (to - from) * ease(p));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    const cio = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        cio.unobserve(e.target);
+        const el = e.target as HTMLElement;
+        const to = Number(el.dataset.count || 0);
+        if (reduceMotion || !to) return;
+        const t0 = performance.now();
+        const tick = (t: number) => {
+          const p = Math.min(1, (t - t0) / 1200);
+          el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: .6 });
+    document.querySelectorAll('[data-count]').forEach((el) => cio.observe(el));
+  </script>
+</body>
+</html>

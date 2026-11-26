@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import CTA from '../components/CTA.astro';
+import IndustryArt from '../components/IndustryArt.astro';
+import { company } from '../data/site.js';
+import { ui, routes, content, twin } from '../data/i18n.js';
+const { ind, i, lang = 'he' } = Astro.props;
+const t = ui[lang]; const r = routes[lang];
+const help = content[lang].services.filter((s) => ['project-management', 'lab-consulting', 'validation'].includes(s.id));
+const schema = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: t.home, item: company.url + r.home },
+  { '@type': 'ListItem', position: 2, name: t.ind.crumb, item: company.url + r.industries },
+  { '@type': 'ListItem', position: 3, name: ind.title } ] }];
+---
+<Base lang={lang} alt={twin(lang, 'industry', ind.id)} title={ind.title} description={ind.lead} schema={schema}>
+  <section class="dark on-dark">
+    <div class="wrap">
+      <nav class="crumbs" aria-label={t.crumbs} style="color:var(--on-dark-muted)"><a href={r.home}>{t.home}</a><span aria-hidden="true">/</span><a href={`${r.home}#industries`}>{t.ind.crumb}</a><span aria-hidden="true">/</span><span aria-current="page" style="color:#fff">{ind.title}</span></nav>
+      <div style="padding-block:clamp(48px,7vw,104px);display:flex;flex-wrap:wrap;gap:40px 64px;align-items:center;justify-content:space-between">
+        <div style="flex:999 1 520px">
+          <span class="eyebrow">{t.ind.eyebrow} 0{i + 1}</span>
+          <h1 style="font-size:clamp(42px,6.4vw,92px);letter-spacing:-.02em">{ind.title}</h1>
+          <p class="lead" style="margin-top:28px;color:var(--on-dark-muted)">{ind.lead}</p>
+          <a class="back" href={`${r.home}#industries`} style="color:var(--aqua)"><span aria-hidden="true">{t.back}</span> {t.ind.backAll}</a>
+        </div>
+        <IndustryArt code={ind.code} size={200} />
+      </div>
+    </div>
+  </section>
+  <section class="wrap sec">
+    <div class="sec-head reveal"><div><span class="eyebrow">{t.ind.diffEyebrow}</span><h2 class="h2">{t.ind.diff}</h2></div><p>{t.ind.diffLead}</p></div>
+    <ol class="grid-auto" style="list-style:none;margin:0;padding:0">
+      {ind.req.map(([title, d], k) => <li class="card reveal"><span class="eyebrow">0{k + 1}</span><h3 style="font-size:22px;margin-bottom:12px">{title}</h3><p class="muted">{d}</p></li>)}
+    </ol>
+  </section>
+  <section class="wrap sec">
+    <div class="split">
+      <div class="sticky-col"><span class="eyebrow">{t.ind.helpEyebrow}</span><h2 class="h2" style="font-size:clamp(28px,3.4vw,44px)">{t.ind.help}</h2></div>
+      <div class="rows">{help.map((s) => <a class="row reveal" href={r.service(s)}><span class="n">{s.n}</span><span><span class="t">{s.title}</span><span class="d">{s.short}</span></span><span class="arr" aria-hidden="true">{t.fwd}</span></a>)}</div>
+    </div>
+  </section>
+  <CTA lang={lang} title={t.ind.cta(ind.title)} />
+</Base>

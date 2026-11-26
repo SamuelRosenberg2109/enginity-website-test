@@ -1,0 +1,56 @@
+---
+import Logo from './Logo.astro';
+import { ui, routes } from '../data/i18n.js';
+import { company } from '../data/site.js';
+const { lang = 'he', alt = null, isHome = false } = Astro.props;
+const t = ui[lang]; const r = routes[lang];
+const base = isHome ? '' : r.home;
+const keys = ['about', 'disciplines', 'services', 'industries', 'clients', 'contact'];
+const items = keys.map((k, i) => ({ key: k, n: String(i + 1).padStart(2, '0'), label: t.nav[k], href: `${base}#${k}` }));
+const langHref = alt || routes[lang === 'he' ? 'en' : 'he'].home;
+const otherLang = lang === 'he' ? 'en' : 'he';
+const tel = company.phones[0];
+---
+<header class="site-header">
+  <div class="wrap">
+    <a href={r.home} class="brand" aria-label={`Enginity — ${t.home}`}><Logo height={54} /></a>
+    <nav class="nav" aria-label={t.mainNav}>
+      {items.map((item) => <a href={item.href}>{item.label}</a>)}
+    </nav>
+    <div class="header-cta">
+      <a class="lang" href={langHref} lang={otherLang} aria-label={t.otherLangName}>{t.otherLang}</a>
+      <a class="btn btn--primary" href={`${base}#contact`}>{t.cta}</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">
+        <span class="menu-btn__txt">{t.menu}</span>
+        <span class="menu-btn__ico" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label={t.mainNav} hidden>
+  <div class="mnav__top">
+    <a href={r.home} class="brand" aria-label={`Enginity — ${t.home}`}><Logo variant="light" height={40} /></a>
+    <button class="mnav__close" type="button">
+      <span>{t.closeMenu}</span>
+      <span class="menu-btn__ico is-x" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+  <nav class="mnav__list" aria-label={t.mainNav}>
+    {items.map((item, i) => (
+      <a href={item.href} data-key={item.key} style={`--d:${i}`}>
+        <span class="mnav__n">{item.n}</span>
+        <span class="mnav__label">{item.label}</span>
+        <span class="mnav__arrow" aria-hidden="true">{t.fwd}</span>
+      </a>
+    ))}
+  </nav>
+  <div class="mnav__foot" style={`--d:${items.length}`}>
+    <div class="mnav__actions">
+      <a href={tel.href}><span>{t.mCall}</span><b class="mono">{tel.label}</b></a>
+      <a href={company.whatsapp} rel="noopener" target="_blank"><span>{t.mWa}</span><b>{t.dl.waText}</b></a>
+      <a href={`mailto:${company.email}`}><span>{t.mMail}</span><b class="mono">{company.email}</b></a>
+    </div>
+    <a class="mnav__lang" href={langHref} lang={otherLang}>{t.mLang} {t.fwd}</a>
+  </div>
+</div>

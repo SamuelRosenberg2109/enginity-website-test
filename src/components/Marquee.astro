@@ -1,0 +1,31 @@
+---
+import { content, ui } from '../data/i18n.js';
+const { lang = 'he' } = Astro.props;
+const { clients } = content[lang];
+const t = ui[lang];
+const half = Math.ceil(clients.length / 2);
+const rows = [clients.slice(0, half), clients.slice(half)];
+---
+<div class="mq-wrap" data-mq data-play={t.play} data-pause={t.pause}>
+  {rows.map((row, r) => (
+    <div class="mq">
+      <ul class={`mq-track${r ? ' rev' : ''}`}>
+        {[...row, ...row].map((c, i) => (
+          <li class="logo" aria-hidden={i >= row.length ? 'true' : undefined}>
+            {c.logo ? <img src={c.logo} alt={c.name} loading="lazy" /> : c.name}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>
+<script>
+  document.querySelectorAll('[data-mq-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wrap = document.querySelector('[data-mq]');
+      const paused = wrap?.classList.toggle('paused');
+      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      btn.querySelector('span')!.textContent = paused ? (wrap as HTMLElement).dataset.play! : (wrap as HTMLElement).dataset.pause!;
+    });
+  });
+</script>

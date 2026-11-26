@@ -1,0 +1,210 @@
+---
+import Base from '../layouts/Base.astro';
+import Marquee from '../components/Marquee.astro';
+import ContactForm from '../components/ContactForm.astro';
+import IndustryArt from '../components/IndustryArt.astro';
+import SectionRail from '../components/SectionRail.astro';
+import { ui, routes, content } from '../data/i18n.js';
+
+const { lang = 'he', description } = Astro.props;
+const t = ui[lang]; const r = routes[lang];
+const { services, industries, disciplines } = content[lang];
+const words = t.statement.split(' ');
+// hero headline: each word sits in its own mask so the line can rise into place on load
+const hw0 = t.heroTitle[0].trim().split(' ');
+const hw1 = t.heroTitle[1].trim().split(' ');
+const hlStart = (() => { const h = t.hl.split(' '); return words.findIndex((_, i) => h.every((x, j) => (words[i + j] || '').replace(/[,.;:—]+$/, '') === x)); })();
+const hlLen = t.hl.split(' ').length;
+const half = Math.ceil(disciplines.length / 2);
+const discRows = [disciplines.slice(0, half), disciplines.slice(half)];
+---
+<Base lang={lang} alt={routes[lang === 'he' ? 'en' : 'he'].home} isHome description={description}>
+  <SectionRail lang={lang} ids={['top', 'about', 'disciplines', 'services', 'industries', 'clients', 'contact']} />
+
+  <!-- 1 · HERO — sticky; fades and recedes while the next section slides over it -->
+  <section id="top" class="hero-stage" data-scrub="hero" aria-labelledby="hero-h">
+    <div class="wrap hero-inner" style={`--nw:${hw0.length + hw1.length}`}>
+      <span class="eyebrow">{t.heroEyebrow}</span>
+      <h1 id="hero-h" class="hero-h">{hw0.map((w, i) => <><span class="hw"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}<span class="underline">{hw1.map((w, i) => <><span class="hw"><span style={`--i:${hw0.length + i}`}>{w}</span></span>{i < hw1.length - 1 ? ' ' : ''}</>)}</span><span class="sr-only"> — </span><span class="accent sub"><span class="hw hw--block"><span style={`--i:${hw0.length + hw1.length + 1}`}>{t.heroTitle[2]}</span></span></span></h1>
+      <div class="hero-foot">
+        <p class="lead">{t.heroLead}</p>
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="#about">{t.heroBtn} <span aria-hidden="true">↓</span></a>
+          <a class="btn btn--ghost" href="#contact">{t.heroBtn2}</a>
+        </div>
+      </div>
+    </div>
+    <span class="scroll-cue" aria-hidden="true">{t.scroll}</span>
+  </section>
+
+  <div class="over">
+    <!-- 1 · WHO WE ARE -->
+    <section id="about" class="wrap sec about" aria-labelledby="ab-h" style="background:var(--bg)">
+      <div class="split reveal">
+        <div style="flex:1 1 520px">
+          <span class="eyebrow">{t.s3}</span>
+          <h2 id="ab-h" class="h2">{t.aboutTitle}</h2>
+        </div>
+        <div class="about-text">
+          <p class="muted" style="font-size:19px;line-height:1.75">{t.aboutText}</p>
+          <ul class="chips">{t.values.map((v) => <li>{v}</li>)}</ul>
+        </div>
+      </div>
+      <ol class="why reveal">
+        {t.why.map(([h, d], k) => <li><span class="n">0{k + 1}</span><h3>{h}</h3><p>{d}</p></li>)}
+      </ol>
+    </section>
+
+    <!-- 2 · STATEMENT — pinned; words light up with scroll, disciplines slide past -->
+    <section id="disciplines" class="pin dark on-dark" data-scrub="pin" style={`--len:2.6;--n:${words.length}`} aria-labelledby="dis-h">
+      <div class="pin-inner">
+        <div class="wrap">
+          <span class="eyebrow">{t.s1}</span>
+          <h2 id="dis-h" class="statement">
+            {words.map((w, i) => { const on = hlStart >= 0 && i >= hlStart && i < hlStart + hlLen; const m = on ? w.match(/^(.*?)([,.;:—]*)$/) : null; return <span class="w" style={`--i:${i}`}>{on ? <><span class="hl">{m[1]}</span>{m[2]}</> : w} </span>; })}
+          </h2>
+        </div>
+        <div class="disc-rows" aria-label={t.discLabel}>
+          {discRows.map((row, k) => (
+            <ul class={`disc-row${k ? ' rev' : ''}`}>
+              {[...row, ...row].map((d, i) => <li aria-hidden={i >= row.length ? 'true' : undefined}>{d}</li>)}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" style="background:var(--bg)">
+      <dl class="stats" style="margin-top:0;border-top:0;padding-top:clamp(40px,6vw,72px)">
+        {t.stats.map(([label, n, plus]) => <div><dt>{label}</dt><dd>{n > 1 ? <span data-count={n}>{n}</span> : n}{plus && <span class="plus">{plus}</span>}</dd></div>)}
+      </dl>
+    </section>
+
+    <!-- 3 · SERVICES — sticky stacking cards -->
+    <section id="services" class="wrap sec svc-glass" data-scrub="pin" aria-labelledby="svc-h">
+      <div class="svc-glow" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+      <div class="sec-head reveal">
+        <div><span class="eyebrow">{t.s2}</span><h2 id="svc-h" class="h2">{t.svcTitle}</h2></div>
+        <p>{t.svcLead}</p>
+      </div>
+      <ol class="stack" data-stack>
+        {services.map((s, i) => (
+          <li class="stack-card" style={`--k:${i}`}>
+            <a href={r.service(s)} class="stack-body">
+              <span class="stack-n mono">{s.n}</span>
+              <span class="stack-main">
+                <span class="stack-t">{s.title}</span>
+                <span class="stack-d">{s.short}</span>
+              </span>
+              <span class="stack-go">{t.details} <span aria-hidden="true">{t.fwd}</span></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 4 · INDUSTRIES — pinned horizontal scroll -->
+    <section id="industries" class="hscroll dark on-dark" data-scrub="hscroll" aria-labelledby="ind-h">
+      <div class="hs-inner">
+        <div class="wrap sec-head" style="margin-bottom:40px">
+          <div><span class="eyebrow">{t.s4}</span><h2 id="ind-h" class="h2">{t.indTitle}</h2></div>
+          <p>{t.indLead}</p>
+        </div>
+        <ul class="hs-track" data-track>
+          {industries.map((ind, i) => (
+            <li class="hs-card">
+              <a href={r.industry(ind)}>
+                <IndustryArt code={ind.code} size={84} /><span class="code">0{i + 1}</span>
+                <span class="name">{ind.title}</span>
+                <span class="desc">{ind.lead}</span>
+                <span class="go">{t.indGo} <span aria-hidden="true">{t.fwd}</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="wrap"><div class="hs-bar" aria-hidden="true"><i></i></div></div>
+      </div>
+    </section>
+
+    <!-- 5 · CLIENTS -->
+    <section id="clients" class="sec" aria-labelledby="cl-h" style="background:var(--bg)">
+      <div class="wrap sec-head reveal">
+        <div><span class="eyebrow">{t.s5}</span><h2 id="cl-h" class="h2">{t.clTitle}</h2></div>
+        <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+          <p>{t.clLead}</p>
+          <button class="mq-btn" type="button" data-mq-toggle aria-pressed="false"><span>{t.pause}</span></button>
+        </div>
+      </div>
+      <Marquee lang={lang} />
+    </section>
+
+    <!-- 6 · CONTACT -->
+    <section id="contact" class="wrap sec" style="background:var(--bg)"><ContactForm lang={lang} /></section>
+  </div>
+</Base>
+
+<script>
+  // Scroll-scrub engine: writes progress (0–1) to --p on each [data-scrub] element.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('acc-still');
+  const clamp = (v: number) => Math.max(0, Math.min(1, v));
+  const hero = document.querySelector<HTMLElement>('[data-scrub="hero"]');
+  const pins = [...document.querySelectorAll<HTMLElement>('[data-scrub="pin"]')];
+  const hs = document.querySelector<HTMLElement>('[data-scrub="hscroll"]');
+  const track = hs?.querySelector<HTMLElement>('[data-track]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-stack] .stack-card')];
+  const wide = () => window.innerWidth > 860;
+
+  const sizeHS = () => {
+    if (!hs || !track) return;
+    if (reduce) { hs.style.height = ''; return; }
+    const dist = Math.max(0, track.scrollWidth - window.innerWidth);
+    hs.style.setProperty('--dist', dist + 'px');
+    hs.style.height = (window.innerHeight + dist) + 'px';
+  };
+
+  let ticking = false;
+  const frame = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    if (hero) hero.style.setProperty('--p', String(clamp(window.scrollY / vh)));
+    pins.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--p', String(clamp(-r.top / Math.max(1, r.height - vh))));
+    });
+    if (hs && track) {
+      const r = hs.getBoundingClientRect();
+      const p = clamp(-r.top / Math.max(1, r.height - vh));
+      hs.style.setProperty('--p', String(p));
+    }
+    // stacking cards: each card shrinks a little for every card that lands on top of it
+    cards.forEach((c, i) => {
+      let over = 0;
+      for (let j = i + 1; j < cards.length; j++) {
+        const top = cards[j].getBoundingClientRect().top;
+        const pin = parseFloat(getComputedStyle(cards[j]).top) || 0;
+        over += clamp((vh - top) / Math.max(1, vh - pin));
+      }
+      c.style.setProperty('--o', String(Math.min(over, 4)));
+    });
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+
+  // glass cards: a soft highlight follows the pointer (fine pointers only)
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('.svc-glass .stack-body').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        el.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+    });
+  }
+
+  if (!reduce) {
+    document.documentElement.classList.add('scrub');
+    sizeHS();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => { sizeHS(); onScroll(); });
+    frame();
+  }
+</script>

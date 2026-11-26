@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import CTA from '../components/CTA.astro';
+import { company } from '../data/site.js';
+import { ui, routes, content, twin } from '../data/i18n.js';
+const { s, lang = 'he' } = Astro.props;
+const t = ui[lang]; const r = routes[lang];
+const related = content[lang].services.filter((x) => x.id !== s.id).slice(0, 3);
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'Service', name: s.title, description: s.lead, provider: { '@type': 'Organization', name: 'Enginity', url: company.url }, areaServed: 'IL' },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.home, item: company.url + r.home },
+    { '@type': 'ListItem', position: 2, name: t.svc.crumb, item: company.url + r.services },
+    { '@type': 'ListItem', position: 3, name: s.title } ] },
+  ...(s.faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []),
+];
+---
+<Base lang={lang} alt={twin(lang, 'service', s.id)} title={s.title} description={s.short} schema={schema}>
+  <div class="wrap">
+    <nav class="crumbs" aria-label={t.crumbs}><a href={r.home}>{t.home}</a><span aria-hidden="true">/</span><a href={`${r.home}#services`}>{t.svc.crumb}</a><span aria-hidden="true">/</span><span aria-current="page">{s.title}</span></nav>
+    <header class="page-hero split" style="align-items:end">
+      <div style="flex:999 1 560px">
+        <span class="eyebrow">{t.svc.eyebrow} {s.n}</span>
+        <h1>{s.title}</h1>
+        <p class="lead" style="margin-top:28px">{s.lead}</p>
+        <a class="back" href={`${r.home}#services`}><span aria-hidden="true">{t.back}</span> {t.svc.backAll}</a>
+      </div>
+      <a class="btn btn--primary" href={r.contact} style="flex:0 0 auto;align-self:end">{t.cta} <span aria-hidden="true">{t.fwd}</span></a>
+    </header>
+  </div>
+  <section class="wrap sec">
+    <div class="split reveal">
+      <h2 class="h2" style="font-size:clamp(28px,3.4vw,44px)">{t.svc.why}</h2>
+      <div class="prose">{s.intro.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </section>
+  <section class="wrap sec">
+    <div class="split">
+      <div class="sticky-col"><span class="eyebrow">{t.svc.deliverEyebrow}</span><h2 class="h2" style="font-size:clamp(28px,3.4vw,44px)">{t.svc.deliver}</h2></div>
+      <ol class="steps-list">
+        {s.steps.map(([title, d, tags], i) => (
+          <li class="reveal"><span class="n">0{i + 1}</span><div><h3>{title}</h3><p>{d}</p>{tags && <ul class="tags">{tags.map((x) => <li>{x}</li>)}</ul>}</div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+  {s.faq.length > 0 && (
+    <section class="wrap sec">
+      <div class="split">
+        <h2 class="h2" style="font-size:clamp(28px,3.4vw,44px)">{t.svc.faq}</h2>
+        <div style="border-top:1px solid var(--ink)">{s.faq.map(([q, a]) => <details class="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
+      </div>
+    </section>
+  )}
+  <section class="wrap sec">
+    <h2 class="eyebrow">{t.svc.related}</h2>
+    <div class="rows">
+      {related.map((x) => <a class="row" href={r.service(x)}><span class="n">{x.n}</span><span><span class="t">{x.title}</span><span class="d">{x.short}</span></span><span class="arr" aria-hidden="true">{t.fwd}</span></a>)}
+    </div>
+  </section>
+  <CTA lang={lang} />
+</Base>

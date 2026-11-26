@@ -1,0 +1,33 @@
+---
+// Side rail: one tick per section; hover/focus reveals labels; current section is marked amber.
+import { ui } from '../data/i18n.js';
+const { lang = 'he', ids = [] } = Astro.props;
+const t = ui[lang];
+---
+<nav class="rail" aria-label={t.railLabel} data-rail>
+  <ol>
+    {ids.map((id) => (
+      <li><a href={`#${id}`} data-rail-link={id}><span class="rail-tick" aria-hidden="true"></span><span class="rail-label">{t.rail[id]}</span></a></li>
+    ))}
+  </ol>
+</nav>
+<script>
+  const rail = document.querySelector<HTMLElement>('[data-rail]');
+  if (rail) {
+    const links = [...rail.querySelectorAll<HTMLAnchorElement>('[data-rail-link]')];
+    const secs = links.map((a) => document.getElementById(a.dataset.railLink!)).filter(Boolean) as HTMLElement[];
+    let ticking = false;
+    const upd = () => {
+      ticking = false;
+      const mark = window.innerHeight * 0.4;
+      let cur = 0;
+      secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= mark) cur = i; });
+      links.forEach((a, i) => { a.classList.toggle('on', i === cur); if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      const dark = secs[cur]?.classList.contains('dark');
+      rail.classList.toggle('on-dark', !!dark);
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    window.addEventListener('resize', upd);
+    upd();
+  }
+</script>

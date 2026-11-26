@@ -1,0 +1,10 @@
+---
+// Enginity logo (official artwork). variant "light" = white version for dark backgrounds.
+const { variant = 'color', height = 44 } = Astro.props;
+const base = variant === 'light' ? '/brand/enginity-logo-white' : '/brand/enginity-logo';
+const width = Math.round(height * 320 / 137);
+---
+<picture>
+  <source srcset={`${base}.webp`} type="image/webp" />
+  <img src={`${base}.png`} alt="Enginity" width={width} height={height} style={`height:${height}px;width:auto;display:block`} decoding="async" />
+</picture>

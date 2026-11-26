@@ -1,0 +1,32 @@
+---
+import { ui } from '../data/i18n.js';
+const { lang = 'he' } = Astro.props;
+const t = ui[lang];
+// Back-to-top: the Enginity infinity mark. Its amber line fills as you scroll; click to glide back up.
+---
+<a href="#main" class="totop" aria-label={t.toTopLabel} data-totop>
+  <svg viewBox="-4 -4 250 82" aria-hidden="true">
+    <g fill="none" stroke-width="7" stroke-linejoin="round">
+      <path class="tt-base" d="M48.84,68.60 L193.16,5.40 A34.5,34.5 0 1 1 193.16,68.60 L48.84,5.40 A34.5,34.5 0 1 0 48.84,68.60Z" />
+      <path class="tt-base" d="M86.25,64.18 L155.75,9.82 A34.5,34.5 0 1 1 155.75,64.18 L86.25,9.82 A34.5,34.5 0 1 0 86.25,64.18Z" />
+      <path class="tt-prog" pathLength="100" d="M48.84,68.60 L193.16,5.40 A34.5,34.5 0 1 1 193.16,68.60 L48.84,5.40 A34.5,34.5 0 1 0 48.84,68.60Z" />
+      <path class="tt-prog" pathLength="100" d="M86.25,64.18 L155.75,9.82 A34.5,34.5 0 1 1 155.75,64.18 L86.25,9.82 A34.5,34.5 0 1 0 86.25,64.18Z" />
+    </g>
+  </svg>
+  <span class="tt-label">{t.toTop}</span>
+</a>
+<script>
+  const tt = document.querySelector<HTMLElement>('[data-totop]');
+  if (tt) {
+    let ticking = false;
+    const upd = () => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? window.scrollY / max : 0;
+      tt.style.setProperty('--tp', String(p));
+      tt.classList.toggle('show', window.scrollY > window.innerHeight * 0.8);
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  }
+</script>

@@ -1,0 +1,11 @@
+---
+import { ui, routes } from '../data/i18n.js';
+const { lang = 'he', title } = Astro.props;
+const t = ui[lang];
+---
+<section class="wrap sec">
+  <div class="cta-band reveal">
+    <h2>{title || t.ctaBand}</h2>
+    <a class="btn btn--light" href={routes[lang].contact}>{t.cta} <span aria-hidden="true">{t.fwd}</span></a>
+  </div>
+</section>

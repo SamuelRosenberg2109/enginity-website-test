@@ -1,0 +1,26 @@
+---
+import Logo from './Logo.astro';
+import { company } from '../data/site.js';
+import { ui, routes, companyAddress } from '../data/i18n.js';
+const { lang = 'he' } = Astro.props;
+const t = ui[lang]; const r = routes[lang];
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div style="display:flex;flex-direction:column;gap:14px;max-width:24em">
+        <a href={r.home} class="brand" aria-label={`Enginity — ${t.home}`}><Logo variant="light" height={52} /></a>
+        <p style="font-size:15px">{t.footTag}</p>
+      </div>
+      <p style="font-size:15px;line-height:1.9">{companyAddress[lang]}<br /><a href={`mailto:${company.email}`}>{company.email}</a><br />{company.phones.map((p, i) => <>{i > 0 && ' · '}<a class="mono" href={p.href}>{p.label}</a></>)} · <a href={company.whatsapp} rel="noopener" target="_blank">{t.dl.wa}</a></p>
+      <nav class="foot-social" aria-label={t.foot.social}>
+        {company.social.map((s) => <a href={s.href} rel="noopener" target="_blank">{s.label}</a>)}
+      </nav>
+    </div>
+    <div class="foot-bot">
+      <span>© {year} {lang === 'he' ? company.legalName : 'Enginity PM Ltd.'} {t.rights}</span>
+      <span style="display:flex;gap:24px;flex-wrap:wrap"><a href={r.careers}>{t.foot.careers}</a><a href={r.a11y}>{t.a11y}</a><a href={r.privacy}>{t.privacy}</a></span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,94 @@
+---
+// Accessibility menu (IS 5568 / WCAG 2.x AA aids). Settings persist per browser.
+import { ui, routes } from '../data/i18n.js';
+const { lang = 'he' } = Astro.props;
+const a = ui[lang].acc; const r = routes[lang];
+const ico = {
+  contrast: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0 0 12 3.5z" fill="currentColor"/>',
+  mono: '<circle cx="9" cy="10" r="5.5"/><circle cx="15" cy="14" r="5.5"/>',
+  links: '<path d="M10 14l4-4M8.5 11.5l-2 2a3 3 0 0 0 4.2 4.2l2-2M15.5 12.5l2-2a3 3 0 0 0-4.2-4.2l-2 2"/><path d="M4 21h16"/>',
+  font: '<path d="M5 19 11 5l6 14M7.6 13.5h6.8"/><path d="M18 19v-6"/>',
+  spacing: '<path d="M4 6h16M4 12h16M4 18h16"/><path d="M2 4v16M22 4v16" opacity=".5"/>',
+  still: '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>',
+  cursor: '<path d="M6 3l12 9-5.5 1.2L15 20l-2.6 1.1-2.6-6.6L6 18z"/>',
+  focus: '<rect x="4" y="7" width="16" height="10"/><path d="M2 4h4M18 4h4M2 20h4M18 20h4" />',
+};
+const toggles = ['contrast', 'mono', 'links', 'font', 'spacing', 'still', 'cursor', 'focus'];
+---
+<div class="acc" data-acc>
+  <button class="acc-btn" type="button" aria-expanded="false" aria-controls="acc-panel" aria-label={a.btn}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.2" r="2"/><path d="M4.5 8.2 12 9.6l7.5-1.4M12 9.6v4.6M12 14.2 8.6 21M12 14.2l3.4 6.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
+    <span class="acc-btn__tip" aria-hidden="true">{a.title}</span>
+  </button>
+  <div class="acc-panel" id="acc-panel" role="dialog" aria-modal="false" aria-labelledby="acc-title" hidden>
+    <div class="acc-head">
+      <h2 id="acc-title">{a.title}</h2>
+      <button class="acc-x" type="button" data-acc-close aria-label={a.close}><span aria-hidden="true"></span></button>
+    </div>
+    <div class="acc-size" role="group" aria-label={a.size}>
+      <span>{a.size}</span>
+      <div class="acc-steps" dir="ltr">
+        <button type="button" data-acc-size="-1" aria-label={a.smaller}>A−</button>
+        <output data-acc-level aria-live="polite">100%</output>
+        <button type="button" data-acc-size="1" aria-label={a.bigger}>A+</button>
+      </div>
+    </div>
+    <div class="acc-grid">
+      {toggles.map((k) => (
+        <button type="button" class="acc-t" data-acc-toggle={k} aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ico[k]} />
+          <span>{a[k]}</span>
+        </button>
+      ))}
+    </div>
+    <div class="acc-foot">
+      <button type="button" data-acc-reset>{a.reset}</button>
+      <a href={r.a11y}>{a.statement} {ui[lang].fwd}</a>
+    </div>
+  </div>
+</div>
+<script>
+  const root = document.documentElement;
+  const box = document.querySelector<HTMLElement>('[data-acc]');
+  if (box) {
+    const btn = box.querySelector<HTMLButtonElement>('.acc-btn')!;
+    const panel = box.querySelector<HTMLElement>('.acc-panel')!;
+    const KEY = 'enginity-a11y';
+    const SIZES = [1, 1.12, 1.25, 1.4];
+    let st: { size: number; on: string[] } = { size: 0, on: [] };
+    try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+    const paint = () => {
+      root.style.setProperty('--acc-zoom', String(SIZES[st.size] || 1));
+      root.classList.toggle('acc-zoomed', st.size > 0);
+      box.querySelector('[data-acc-level]')!.textContent = `${Math.round((SIZES[st.size] || 1) * 100)}%`;
+      box.querySelectorAll<HTMLButtonElement>('[data-acc-toggle]').forEach((b) => {
+        const k = b.dataset.accToggle!; const on = st.on.includes(k);
+        b.setAttribute('aria-pressed', String(on)); root.classList.toggle(`acc-${k}`, on);
+      });
+      btn.classList.toggle('is-active', st.size > 0 || st.on.length > 0);
+    };
+    paint();
+    const open = (v: boolean) => {
+      panel.hidden = !v; btn.setAttribute('aria-expanded', String(v));
+      requestAnimationFrame(() => box.classList.toggle('open', v));
+      if (v) panel.querySelector<HTMLElement>('button')?.focus(); else btn.focus();
+    };
+    btn.addEventListener('click', () => open(panel.hidden));
+    box.querySelector('[data-acc-close]')!.addEventListener('click', () => open(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) open(false); });
+    document.addEventListener('click', (e) => { if (!panel.hidden && !box.contains(e.target as Node)) open(false); });
+    box.querySelectorAll<HTMLButtonElement>('[data-acc-size]').forEach((b) => b.addEventListener('click', () => {
+      st.size = Math.max(0, Math.min(SIZES.length - 1, st.size + Number(b.dataset.accSize))); save(); paint();
+    }));
+    box.querySelectorAll<HTMLButtonElement>('[data-acc-toggle]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.accToggle!;
+      st.on = st.on.includes(k) ? st.on.filter((x) => x !== k) : [...st.on, k]; save(); paint();
+      if (k === 'still') location.reload(); // scroll-linked motion is set up at load
+    }));
+    box.querySelector('[data-acc-reset]')!.addEventListener('click', () => {
+      const wasStill = st.on.includes('still'); st = { size: 0, on: [] }; save(); paint();
+      if (wasStill) location.reload();
+    });
+  }
+</script>
