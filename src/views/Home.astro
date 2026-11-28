@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import Marquee from '../components/Marquee.astro';
+import ClientWall from '../components/ClientWall.astro';
 import ContactForm from '../components/ContactForm.astro';
 import IndustryArt from '../components/IndustryArt.astro';
+import ServiceArt from '../components/ServiceArt.astro';
 import SectionRail from '../components/SectionRail.astro';
 import { ui, routes, content } from '../data/i18n.js';
 
@@ -81,8 +82,7 @@ const discRows = [disciplines.slice(0, half), disciplines.slice(half)];
     </section>
 
     <!-- 3 · SERVICES — sticky stacking cards -->
-    <section id="services" class="wrap sec svc-glass" data-scrub="pin" aria-labelledby="svc-h">
-      <div class="svc-glow" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+    <section id="services" class="wrap sec" aria-labelledby="svc-h" style="background:var(--bg)">
       <div class="sec-head reveal">
         <div><span class="eyebrow">{t.s2}</span><h2 id="svc-h" class="h2">{t.svcTitle}</h2></div>
         <p>{t.svcLead}</p>
@@ -91,6 +91,7 @@ const discRows = [disciplines.slice(0, half), disciplines.slice(half)];
         {services.map((s, i) => (
           <li class="stack-card" style={`--k:${i}`}>
             <a href={r.service(s)} class="stack-body">
+              <ServiceArt id={s.id} tone={i % 2 ? 'dark' : 'light'} />
               <span class="stack-n mono">{s.n}</span>
               <span class="stack-main">
                 <span class="stack-t">{s.title}</span>
@@ -130,12 +131,9 @@ const discRows = [disciplines.slice(0, half), disciplines.slice(half)];
     <section id="clients" class="sec" aria-labelledby="cl-h" style="background:var(--bg)">
       <div class="wrap sec-head reveal">
         <div><span class="eyebrow">{t.s5}</span><h2 id="cl-h" class="h2">{t.clTitle}</h2></div>
-        <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
-          <p>{t.clLead}</p>
-          <button class="mq-btn" type="button" data-mq-toggle aria-pressed="false"><span>{t.pause}</span></button>
-        </div>
+        <p>{t.clLead}</p>
       </div>
-      <Marquee lang={lang} />
+      <div class="wrap"><ClientWall lang={lang} /></div>
     </section>
 
     <!-- 6 · CONTACT -->
@@ -188,17 +186,6 @@ const discRows = [disciplines.slice(0, half), disciplines.slice(half)];
     });
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
-
-  // glass cards: a soft highlight follows the pointer (fine pointers only)
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    document.querySelectorAll<HTMLElement>('.svc-glass .stack-body').forEach((el) => {
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        el.style.setProperty('--my', `${e.clientY - r.top}px`);
-      });
-    });
-  }
 
   if (!reduce) {
     document.documentElement.classList.add('scrub');

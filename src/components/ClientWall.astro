@@ -1,0 +1,86 @@
+---
+// Client wall: logos rest in grey; a moving "lens" brings the ones near it into colour
+// and lights the grid lines around it. Follows the pointer; drifts on its own otherwise.
+import { content, ui } from '../data/i18n.js';
+const { lang = 'he' } = Astro.props;
+const { clients } = content[lang];
+const t = ui[lang];
+const FIRST = 28;
+---
+<div class="cw" data-cw>
+  <ul class="cw-grid" data-cw-grid>
+    <li class="cw-stat" aria-hidden="true"><b data-count={clients.length}>{clients.length}</b><span>{t.clCount}</span></li>
+    {clients.map((c, i) => (
+      <li class={`cw-tile${i >= FIRST ? ' cw-extra' : ''}`}>
+        {c.logo ? <img src={c.logo} alt={c.name} loading="lazy" decoding="async" /> : <span>{c.name}</span>}
+      </li>
+    ))}
+  </ul>
+  <button class="cw-more" type="button" data-cw-more aria-expanded="false" data-more={t.clMore} data-less={t.clLess}>
+    <span>{t.clMore}</span> <i aria-hidden="true">+{clients.length - FIRST}</i>
+  </button>
+</div>
+<script>
+  const wrap = document.querySelector<HTMLElement>('[data-cw]');
+  const grid = wrap?.querySelector<HTMLElement>('[data-cw-grid]');
+  if (wrap && grid) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('acc-still');
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let tiles: { el: HTMLElement; x: number; y: number }[] = [];
+    let W = 0, H = 0;
+    const measure = () => {
+      W = grid.clientWidth; H = grid.clientHeight;
+      tiles = [...grid.querySelectorAll<HTMLElement>('.cw-tile')].filter((el) => el.offsetParent !== null)
+        .map((el) => ({ el, x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 }));
+    };
+    const lens = (x: number, y: number) => {
+      const R = Math.max(150, Math.min(W, 900) * 0.26);
+      grid.style.setProperty('--gx', `${x}px`); grid.style.setProperty('--gy', `${y}px`);
+      for (const tl of tiles) {
+        const d = Math.hypot(tl.x - x, tl.y - y);
+        const l = Math.max(0, 1 - d / R);
+        tl.el.style.setProperty('--l', (l * l * (3 - 2 * l)).toFixed(3));
+      }
+    };
+    measure();
+    addEventListener('resize', measure);
+
+    // the "show all" toggle
+    const more = wrap.querySelector<HTMLButtonElement>('[data-cw-more]')!;
+    more.addEventListener('click', () => {
+      const open = wrap.classList.toggle('all');
+      more.setAttribute('aria-expanded', String(open));
+      more.querySelector('span')!.textContent = open ? more.dataset.less! : more.dataset.more!;
+      more.querySelector('i')!.hidden = open;
+      measure();
+    });
+
+    if (still) {
+      wrap.classList.add('cw-static');
+    } else {
+      let hover = false, raf = 0, visible = false, t0 = performance.now();
+      let px = 0, py = 0;
+      const drift = (now: number) => {
+        if (!visible || hover) { raf = 0; return; }
+        const k = (now - t0) / 1000;
+        lens(W * (0.5 + 0.42 * Math.sin(k * 0.45)), H * (0.5 + 0.42 * Math.sin(k * 0.62 + 1.2)));
+        raf = requestAnimationFrame(drift);
+      };
+      const run = () => { if (!raf) raf = requestAnimationFrame(drift); };
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { measure(); run(); } }, { threshold: 0.05 }).observe(grid);
+      let pending = false;
+      const follow = (e: PointerEvent) => {
+        const r = grid.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top;
+        if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; lens(px, py); }); }
+      };
+      if (fine) {
+        grid.addEventListener('pointerenter', () => { hover = true; });
+        grid.addEventListener('pointermove', follow);
+        grid.addEventListener('pointerleave', () => { hover = false; t0 = performance.now() - 2000; run(); });
+      } else {
+        // touch: tapping a logo pulls the lens there for a moment
+        grid.addEventListener('pointerdown', (e) => { hover = true; follow(e); setTimeout(() => { hover = false; run(); }, 2200); });
+      }
+    }
+  }
+</script>

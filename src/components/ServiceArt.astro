@@ -1,0 +1,88 @@
+---
+// Spot illustration per service, same language as IndustryArt: aqua lines, one amber accent,
+// and one small motion that says what the service does.
+const { id, size = 150, tone = 'light' } = Astro.props;
+const line = tone === 'dark' ? '#6CCED9' : '#08748C';
+const soft = tone === 'dark' ? 'rgba(108,206,217,.12)' : 'rgba(8,116,140,.07)';
+const amber = '#F2A93B';
+const ink = tone === 'dark' ? '#FFFFFF' : '#034159';
+// gear outline: n teeth, outer radius ro, root radius ri
+const gear = (cx, cy, n, ro, ri) => {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, w = Math.PI / n;
+    for (const [ang, r] of [[a - w * .55, ri], [a - w * .3, ro], [a + w * .3, ro], [a + w * .55, ri]])
+      pts.push(`${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`);
+  }
+  return `M${pts.join('L')}Z`;
+};
+---
+<svg viewBox="0 0 120 120" width={size} height={size} aria-hidden="true" class="svc-art" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="60" cy="60" r="56" fill={soft} />
+  {id === 'project-management' && (
+    <g stroke-width="3">
+      <path d="M26 28v64h70" stroke={line} />
+      <g class="sa-bars" stroke-width="7" stroke={line}>
+        <path d="M34 42h26" /><path d="M48 56h30" /><path d="M58 70h22" />
+      </g>
+      <path class="sa-mile" d="M88 78l6 6-6 6-6-6z" fill={amber} stroke={amber} stroke-width="2" />
+      <path class="sa-today" d="M70 32v54" stroke={ink} stroke-width="1.6" stroke-dasharray="3 4" opacity=".6" />
+    </g>
+  )}
+  {id === 'design-management' && (
+    <g stroke-width="2.6">
+      <rect x="24" y="30" width="64" height="58" rx="3" stroke={line} />
+      <path d="M24 44h64M24 58h64M24 72h64M40 30v58M56 30v58M72 30v58" stroke={line} stroke-width="1" opacity=".35" />
+      <path class="sa-draw" pathLength="100" d="M32 80V40h22v18h24v22z" stroke={amber} stroke-width="3" />
+      <g class="sa-pencil"><path d="M86 26l10 10-22 22-12 2 2-12z" stroke={ink} stroke-width="2.4" /><path d="M80 32l10 10" stroke={ink} stroke-width="2" /></g>
+    </g>
+  )}
+  {id === 'validation' && (
+    <g stroke-width="2.8">
+      <rect x="30" y="24" width="60" height="76" rx="5" stroke={line} />
+      <path d="M48 20h24v10H48z" fill={soft} stroke={line} />
+      <path d="M58 46h22M58 64h22M58 82h16" stroke={line} stroke-width="2.4" opacity=".55" />
+      <g class="sa-checks" stroke={amber} stroke-width="3.2">
+        <path pathLength="100" d="M39 46l4 4 7-8" /><path pathLength="100" d="M39 64l4 4 7-8" /><path pathLength="100" d="M39 82l4 4 7-8" />
+      </g>
+    </g>
+  )}
+  {id === 'engineering-services' && (
+    <g stroke-width="2.8">
+      <path class="sa-gear1" d={gear(48, 54, 10, 22, 17)} stroke={line} />
+      <circle cx="48" cy="54" r="7" stroke={line} />
+      <path class="sa-gear2" d={gear(80, 82, 8, 15, 11)} fill="rgba(242,169,59,.2)" stroke={amber} />
+      <circle cx="80" cy="82" r="4.5" stroke={amber} />
+    </g>
+  )}
+  {id === 'documentation' && (
+    <g stroke-width="2.6">
+      <rect class="sa-sheet3" x="38" y="22" width="50" height="64" rx="3" stroke={line} opacity=".45" />
+      <rect class="sa-sheet2" x="34" y="28" width="50" height="64" rx="3" stroke={line} opacity=".7" fill={soft} />
+      <path d="M30 34h36l12 12v52H30z" stroke={line} fill={tone === 'dark' ? '#034159' : '#fff'} />
+      <path d="M66 34v12h12" stroke={line} />
+      <g class="sa-lines" stroke={ink} stroke-width="2.2" opacity=".75">
+        <path d="M38 56h32" /><path d="M38 66h32" /><path d="M38 76h24" />
+      </g>
+      <path d="M38 88h14" stroke={amber} stroke-width="3" />
+    </g>
+  )}
+  {id === 'lab-consulting' && (
+    <g stroke-width="2.8">
+      <path d="M50 22h20M54 22v26L34 88a6 6 0 0 0 5 9h42a6 6 0 0 0 5-9L66 48V22" stroke={line} />
+      <path class="sa-liquid" d="M42 72h36l7 13a5 5 0 0 1-4 8H39a5 5 0 0 1-4-8z" fill={amber} stroke="none" />
+      <circle class="sa-bub" cx="52" cy="80" r="3" stroke={ink} stroke-width="1.8" />
+      <circle class="sa-bub sa-b2" cx="64" cy="84" r="2.2" stroke={ink} stroke-width="1.6" />
+      <circle class="sa-bub sa-b3" cx="70" cy="78" r="2.6" stroke={ink} stroke-width="1.6" />
+    </g>
+  )}
+  {id === 'maintenance-management' && (
+    <g stroke-width="2.8">
+      <g class="sa-cycle" stroke={line}>
+        <path d="M88 50a30 30 0 0 0-52-12" /><path d="M36 30v9h9" />
+        <path d="M32 70a30 30 0 0 0 52 12" /><path d="M84 90v-9h-9" />
+      </g>
+      <path class="sa-wrench" d="M70 46a10 10 0 0 0-13 12L44 71a4 4 0 0 0 5 5l13-13a10 10 0 0 0 12-13l-6 6-5-5z" stroke={amber} fill="rgba(242,169,59,.18)" />
+    </g>
+  )}
+</svg>
