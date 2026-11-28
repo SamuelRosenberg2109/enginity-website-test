@@ -29,5 +29,13 @@ for page in pages:
     s = s.replace('<head>', '<head><meta name="robots" content="noindex">', 1)
     open(p, 'w', encoding='utf-8').write(s)
 
+# stylesheets live in /_astro/, so root-absolute url(/...) becomes ../
+for d, _, fs in os.walk(root):
+    for f in fs:
+        if f.endswith('.css'):
+            p = os.path.join(d, f)
+            css = open(p, encoding='utf-8').read()
+            open(p, 'w', encoding='utf-8').write(re.sub(r'url\((["\']?)/(?!/)', r'url(\1../', css))
+
 open(os.path.join(root, '.nojekyll'), 'w').close()
 print(f'prepared {len(pages)} pages for GitHub Pages')
